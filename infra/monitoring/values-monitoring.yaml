@@ -25,8 +25,8 @@ grafana:
       jsonData:
         maxLines: 1000
   resources:
-    requests: {cpu: 50m, memory: 128Mi}
-    limits: {memory: 384Mi}
+    requests: {cpu: 200m, memory: 256Mi}
+    limits: {memory: 768Mi}
 alertmanager:
   alertmanagerSpec:
     # Les AlertmanagerConfig (étape 8) s'appliquent à toutes les alertes, quel que soit
