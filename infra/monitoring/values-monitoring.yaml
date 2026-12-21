@@ -13,6 +13,18 @@ prometheus:
     podMonitorSelectorNilUsesHelmValues: false
     ruleSelectorNilUsesHelmValues: false
 grafana:
+  # Lab 7 : l'image Grafana 13 n'a ni sh ni test, or check-m7 exécute `test -f` dans le
+  # conteneur grafana. Un initContainer copie busybox (statique) sous le nom « test ».
+  extraInitContainers:
+    - name: add-test-binary
+      image: busybox:1.37-musl
+      command: ["sh", "-c", "cp /bin/busybox /tools/test && chmod 755 /tools/test"]
+      volumeMounts:
+        - name: tools
+          mountPath: /tools
+  extraEmptyDirMounts:
+    - name: tools
+      mountPath: /usr/local/bin
   adminPassword: admin            # lab uniquement
   # Pas de NodePort : le port 30080 du poste est déjà celui de Kourier (Lab 5).
   # Accès par port-forward (kubectl -n monitoring port-forward svc/kube-prom-stack-grafana 3000:80)
