@@ -130,9 +130,15 @@ def main() -> None:
         "- **Usage primaire** : démonstration d'une chaîne MLOps gouvernée (cours) ; au mieux, "
         "**aide à la décision** pour un chargé de crédit qui reste décisionnaire."
     )
-    add("- **Utilisateurs prévus** : étudiants, enseignants, auditeurs du cours. Aucun demandeur réel.")
+    add(
+        "- **Utilisateurs prévus** : étudiants, enseignants, auditeurs du cours. "
+        "Aucun demandeur réel."
+    )
     add("- **Usages interdits** :")
-    add("  - refuser (ou accorder) automatiquement un crédit sans examen humain réel (RGPD art. 22) ;")
+    add(
+        "  - refuser (ou accorder) automatiquement un crédit sans examen humain réel "
+        "(RGPD art. 22) ;"
+    )
     add("  - fixer un taux d'intérêt, un plafond, une durée ou des garanties à partir du score ;")
     add(
         "  - appliquer le modèle à une autre population (autre pays, autre époque, autre monnaie "
@@ -195,7 +201,10 @@ def main() -> None:
         "nombreux refus."
     )
     add("")
-    add("Métriques par groupe (`reports/fairness_baseline.json`), IC 95 % bootstrap du taux de refus :")
+    add(
+        "Métriques par groupe (`reports/fairness_baseline.json`), IC 95 % bootstrap "
+        "du taux de refus :"
+    )
     add("")
     for attr, a in fair["attributes"].items():
         add(f"#### {attr}")
@@ -414,7 +423,10 @@ def main() -> None:
         "| ModelScan | pickle piégé détecté (CRITICAL, `posix.system`, code 1) ; pickle sain "
         "code 0 ; ONNX non lu (code 3, aucun code à exécuter) | `reports/modelscan_*.txt` |"
     )
-    add("| skops (Registry) | seul type non standard : `numpy.dtype` (autorisé au Lab 1) | étape 2 |")
+    add(
+        "| skops (Registry) | seul type non standard : `numpy.dtype` (autorisé au Lab 1) "
+        "| étape 2 |"
+    )
     add(
         "| RBAC | `scoring-sa` : create pods **no**, list secrets **no**, get s3-credentials "
         "**yes**, autre namespace **no** ; aucun jeton d'API monté | `k8s/rbac-scoring.yaml` |"
