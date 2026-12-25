@@ -31,6 +31,11 @@ l'entraînement et logué dans le run MLflow (`decision_threshold`), puis export
 (200 demandes) : coût métier 105, rappel 0,867 (8 mauvais payeurs acceptés sur 60), 58 % de refus
 (chiffres de la Model Card, recalculés sur le champion).
 
+**Formule** (`src/dataset_config.py`, `cost_threshold`) : pour des probabilités calibrées, le seuil
+optimal est C_FP / (C_FP + C_FN) = 1/6 ≈ 0,167. L'entraînement avec `class_weight="balanced"`
+multiplie les cotes par k = poids(bad) / poids(good) = 0,70 / 0,30 ≈ 2,33 (30 % de mauvais payeurs),
+d'où **seuil = C_FP·k / (C_FP·k + C_FN) = 2,33 / (2,33 + 5) = 0,3182**.
+
 ## Conséquences
 
 - **Positives :** décisions alignées sur le coût réel ; le même seuil est utilisé partout

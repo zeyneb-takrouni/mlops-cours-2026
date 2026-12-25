@@ -5,7 +5,7 @@
 - **Auteur(s) :** @zeyneb-takrouni, @Fatmagarali
 - **Relu par :** @Fatmagarali (dans ce repo), @zeyneb-takrouni (dans le repo de Fatma)
 - **Périmètre :** socle (déploiement cloud, Lab 6)
-- **Liens :** guide du binôme (option B), README des deux repos
+- **Liens :** guide du binôme (option B), API publique https://scoring-api-318166976210.europe-west1.run.app/docs, repo de référence https://github.com/Fatmagarali/mlops-cours-2026
 
 ## Contexte
 
@@ -25,8 +25,11 @@ identifiants rangés dans les secrets GitHub du repo qui déploie, et une image 
 ## Décision
 
 Nous déployons **depuis le repo de Fatma**, qui est le **repo de référence** : Fatma réalise le
-déploiement, sur son compte cloud, avec l'image construite par sa CI. L'URL publique, le
-fournisseur et la procédure sont décrits dans le README de son repo ; le README de ce repo y renvoie.
+déploiement, sur son compte cloud, avec l'image construite par sa CI. API publique :
+https://scoring-api-318166976210.europe-west1.run.app
+(Google Cloud Run, région europe-west1, page d'essai `/docs`). Au 25/12/2026, `/metadata` renvoie
+l'API 2.1.13, le champion v11 du registre de Fatma et le seuil 0,3182. La procédure de
+déploiement est décrite dans le README de son repo ; le README de ce repo y renvoie.
 
 ## Conséquences
 
