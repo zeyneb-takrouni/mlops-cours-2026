@@ -35,3 +35,4 @@ Mode d'emploi (à garder en tête du fichier) :
 - **Prochaine étape :**
 
 -->
+- 25/12/2026 : extension Inférence optimisée (benchmark ONNX, quantification rejetée, session ORT réglée).

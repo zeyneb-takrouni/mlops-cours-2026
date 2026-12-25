@@ -47,7 +47,15 @@ MAX_BATCH = int(os.getenv("MAX_BATCH", "1000"))
 MODEL_PATH = Path(os.getenv("MODEL_PATH", ROOT / "packaging" / "model" / "model.onnx"))
 
 cfg = load_config(os.getenv("DATASET_CONFIG", ROOT / "dataset.yaml"))
-session = ort.InferenceSession(str(MODEL_PATH), providers=["CPUExecutionProvider"])
+# Extension « Inférence optimisée » : réglages retenus par optimization/benchmark.py
+# (P95 -26 %, P99 -36 %, chargement -60 %, décisions identiques : même modèle).
+# 1 thread : ONNX Runtime verrait tous les cœurs du nœud alors que le pod a peu de CPU.
+_options = ort.SessionOptions()
+_options.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
+_options.intra_op_num_threads = int(os.getenv("ORT_INTRA_OP_THREADS", "1"))
+_options.inter_op_num_threads = 1
+_options.execution_mode = ort.ExecutionMode.ORT_SEQUENTIAL
+session = ort.InferenceSession(str(MODEL_PATH), _options, providers=["CPUExecutionProvider"])
 meta_path = MODEL_PATH.with_name("metadata.json")
 metadata: dict[str, Any] = json.loads(meta_path.read_text()) if meta_path.exists() else {}
 
