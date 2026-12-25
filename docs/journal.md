@@ -36,3 +36,4 @@ Mode d'emploi (à garder en tête du fichier) :
 
 -->
 - 25/12/2026 : extension Inférence optimisée (benchmark ONNX, quantification rejetée, session ORT réglée).
+- 25/12/2026 : canary de la 2.1.17 (session ORT réglée) : 6/6 PASS à 10 % puis 50 %, promue en production (rapport reports/inference/canary-2.1.17.md).
