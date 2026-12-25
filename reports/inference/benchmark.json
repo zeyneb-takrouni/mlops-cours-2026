@@ -1,0 +1,89 @@
+{
+  "machine": {
+    "processeur": "x86_64",
+    "coeurs_vus": 12,
+    "onnxruntime": "1.30.0"
+  },
+  "seuil_decision": 0.3182,
+  "n_test": 200,
+  "api_p95_ms_lab7": 4.8,
+  "part_du_modele_dans_p95_api": 0.048,
+  "resultats": [
+    {
+      "variante": "original",
+      "session": "défaut",
+      "description": "production actuelle",
+      "taille_octets": 11326,
+      "chargement_ms": 17.3,
+      "p50_ms": 0.1183,
+      "p95_ms": 0.2304,
+      "p99_ms": 0.4864,
+      "debit_lignes_par_s": 295434,
+      "ecart_proba_max": 0.0,
+      "decisions_identiques": 1.0,
+      "roc_auc": 0.8026,
+      "cout_metier": 105.0
+    },
+    {
+      "variante": "original",
+      "session": "réglée",
+      "description": "session réglée",
+      "taille_octets": 11326,
+      "chargement_ms": 6.97,
+      "p50_ms": 0.0834,
+      "p95_ms": 0.1711,
+      "p99_ms": 0.3116,
+      "debit_lignes_par_s": 307806,
+      "ecart_proba_max": 0.0,
+      "decisions_identiques": 1.0,
+      "roc_auc": 0.8026,
+      "cout_metier": 105.0
+    },
+    {
+      "variante": "ort_optimise",
+      "session": "réglée",
+      "description": "graphe optimisé par ORT + session réglée",
+      "taille_octets": 12522,
+      "chargement_ms": 5.72,
+      "p50_ms": 0.085,
+      "p95_ms": 0.176,
+      "p99_ms": 0.3489,
+      "debit_lignes_par_s": 226878,
+      "ecart_proba_max": 0.0,
+      "decisions_identiques": 1.0,
+      "roc_auc": 0.8026,
+      "cout_metier": 105.0
+    },
+    {
+      "variante": "standard",
+      "session": "réglée",
+      "description": "opérateurs standard + session réglée",
+      "taille_octets": 11347,
+      "chargement_ms": 9.02,
+      "p50_ms": 0.0882,
+      "p95_ms": 0.1888,
+      "p99_ms": 0.3757,
+      "debit_lignes_par_s": 261906,
+      "ecart_proba_max": 0.0,
+      "decisions_identiques": 1.0,
+      "roc_auc": 0.8026,
+      "cout_metier": 105.0
+    },
+    {
+      "variante": "int8",
+      "session": "réglée",
+      "description": "quantifié INT8 + session réglée",
+      "taille_octets": 15027,
+      "chargement_ms": 8.72,
+      "p50_ms": 0.0908,
+      "p95_ms": 0.2929,
+      "p99_ms": 0.7103,
+      "debit_lignes_par_s": 282189,
+      "ecart_proba_max": 0.003957033157348633,
+      "decisions_identiques": 1.0,
+      "roc_auc": 0.8026,
+      "cout_metier": 105.0
+    }
+  ],
+  "recommandation": "original / session réglée"
+}
