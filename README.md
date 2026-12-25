@@ -10,6 +10,18 @@ une brique, et le résultat final est votre mini-projet.
 > (chacun crée le sien). Ajoutez votre partenaire et l'enseignant comme collaborateurs.
 > Détails : Lab 0, étape 3.
 
+## Notre mini-projet (binôme Zeyneb Takrouni et Fatma Garali)
+
+- **API déployée** : https://scoring-api-318166976210.europe-west1.run.app/docs (Google Cloud
+  Run, europe-west1), déployée par Fatma Garali depuis le repo de référence ; procédure de
+  déploiement dans le README de son repo.
+- **Organisation** : option B, deux repos coordonnés (même `dataset.yaml`), voir ADR 0002.
+  Ce repo : https://github.com/zeyneb-takrouni/mlops-cours-2026 · repo de référence (Fatma) :
+  https://github.com/Fatmagarali/mlops-cours-2026
+- **Extension de ce repo** : inférence optimisée (★★), `docs/extension-inference-optimisee.md`.
+- **Documentation** : décisions `docs/adr/`, journal `docs/journal.md`, Model Card
+  `model-card/model-card.md`.
+
 ## Démarrage
 
 ```bash

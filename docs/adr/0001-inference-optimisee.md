@@ -1,59 +1,46 @@
-# ADR — Inférence optimisée : réglage de la session ONNX Runtime plutôt que quantification
+# ADR-0001 — Optimiser l'inférence par le réglage de la session ONNX Runtime plutôt que par la quantification
 
-- **Date** : 25/12/2026
-- **Statut** : accepté
-- **Autrice** : Zeyneb Takrouni (extension personnelle, relue par Fatma Garali)
+- **Statut :** accepté
+- **Date :** 2026-12-25
+- **Auteur(s) :** @zeyneb-takrouni
+- **Relu par :** @Fatmagarali
+- **Périmètre :** extension ext/inference-optimisee
+- **Liens :** PR #17 (extension), PR #18 (canary de production), `reports/inference/benchmark.md`, `reports/inference/canary-2.1.17.md`
 
 ## Contexte
 
-L'extension « Inférence optimisée » vise un modèle plus léger et plus rapide, sans changer les
-décisions de crédit. La technique proposée est la quantification INT8 du modèle ONNX.
+L'extension vise un modèle plus léger et une inférence plus rapide **sans changer une seule
+décision de crédit**. La technique proposée est la quantification INT8. Inspection du modèle servi
+(champion v14) : 11 326 octets dont 325 octets de poids ; classifieur `LinearClassifier` du domaine
+`ai.onnx.ml`, que la quantification dynamique d'ONNX Runtime ne traite pas (elle ne vise que
+MatMul/Gemm). Contraintes : poste sans GPU, API à 4,8 ms de P95 de bout en bout (Lab 7).
 
-Inspection du modèle servi (`packaging/model/model.onnx`, champion v14) : 11 326 octets dont
-325 octets de poids ; classifieur `LinearClassifier` du domaine `ai.onnx.ml`. La quantification
-dynamique d'ONNX Runtime ne traite que des opérateurs standard (MatMul, Gemm) : appliquée telle
-quelle, elle ne quantifie rien.
+## Options envisagées
 
-## Options étudiées
-
-1. Session ONNX Runtime réglée (même modèle) : optimisations de graphe maximales, 1 thread,
-   exécution séquentielle.
-2. Graphe pré-optimisé par ONNX Runtime et sauvegardé sur disque.
-3. Réécriture du `LinearClassifier` en opérateurs standard (MatMul, Add, Sigmoid, ArgMax).
-4. Option 3 puis quantification dynamique INT8 des MatMul.
-
-## Mesures (`optimization/benchmark.py`, jeu de test, 2 000 demandes unitaires)
-
-| Variante | Taille | Chargement | P50 | P95 | P99 | Décisions identiques |
-|---|---|---|---|---|---|---|
-| Production actuelle (session par défaut) | 11 326 o | 17,3 ms | 0,118 ms | 0,230 ms | 0,486 ms | référence |
-| 1. Session réglée | 11 326 o | 7,0 ms | 0,083 ms | 0,171 ms | 0,312 ms | 100 % |
-| 2. Graphe pré-optimisé | 12 522 o | 5,7 ms | 0,085 ms | 0,176 ms | 0,349 ms | 100 % |
-| 3. Opérateurs standard | 11 347 o | 9,0 ms | 0,088 ms | 0,189 ms | 0,376 ms | 100 % |
-| 4. Quantifié INT8 | 15 027 o | 8,7 ms | 0,091 ms | 0,293 ms | 0,710 ms | 100 % (écart proba 0,004) |
-
-ROC AUC (0,803) et coût métier (105) inchangés pour toutes les variantes.
+| Option | Avantages | Inconvénients |
+|---|---|---|
+| Session ORT réglée (1 thread, optimisations de graphe maximales), même modèle | P95 −26 %, P99 −36 %, chargement −60 % ; décisions identiques par construction | gain absolu faible (≈ 0,06 ms) |
+| Graphe pré-optimisé par ORT, sauvegardé | décisions identiques | aucun gain par rapport à la session réglée ; fichier +10 % |
+| Réécriture en opérateurs standard puis quantification INT8 | rend la quantification possible | fichier +33 %, P95 +71 %, P99 +128 % ; probabilités modifiées (écart max 0,004) |
+| Statu quo | aucun travail | latence extrême plus élevée (P99 0,486 ms) ; 12 threads pour un calcul minuscule |
 
 ## Décision
 
-**Option 1 retenue** : réglages de session dans `packaging/app/serve.py` (variable
-`ORT_INTRA_OP_THREADS`, 1 par défaut). Gains : P95 −26 %, P99 −36 %, chargement −60 %, avec un
-risque nul sur les décisions puisque le modèle ne change pas.
-
-**Quantification rejetée** : sur un modèle linéaire de 325 octets de poids, les nœuds de
-quantification coûtent plus qu'ils ne rapportent (fichier +33 %, P95 +71 % et P99 +128 % par
-rapport à l'option 1) et les probabilités sont modifiées. Aucune décision n'a changé sur les 200
-demandes de test, mais rien ne le garantit sur d'autres : inacceptable pour un modèle de crédit.
-
-Options 2 et 3 non retenues : aucun gain par rapport à l'option 1.
+Nous réglons la session ONNX Runtime de l'API (`packaging/app/serve.py` : 1 thread, réglable par
+`ORT_INTRA_OP_THREADS`, optimisations de graphe maximales, exécution séquentielle) et **rejetons la
+quantification**. Chiffres obtenus par `uv run python -m optimization.benchmark` (2 000 demandes
+unitaires, jeu de test) : P95 0,230 → 0,171 ms, P99 0,486 → 0,312 ms, 100 % de décisions
+identiques, ROC AUC 0,803 et coût métier 105 inchangés. Sur un modèle de 325 octets de poids, les
+nœuds de quantification coûtent plus qu'ils ne rapportent, et une probabilité approchée n'est pas
+acceptable pour une décision de crédit.
 
 ## Conséquences
 
-- Le modèle n'occupe que 4,8 % du P95 de l'API (0,23 ms sur 4,8 ms, Lab 7) : le gain de bout en
-  bout est faible ; l'essentiel de la latence vient de la validation, du JSON et du HTTP.
-- Un thread unique évite la contention quand ONNX Runtime voit tous les cœurs du nœud (12 ici)
-  alors que le pod dispose de peu de CPU ; valeur réglable par `ORT_INTRA_OP_THREADS`.
-- Les tests `tests/test_inference_optimization.py` vérifient dans la CI que la réécriture
-  standard reste identique et que la variante INT8 est bien quantifiée.
-- À revoir si le modèle devient volumineux (forêt, réseau de neurones) : la quantification et la
-  pré-optimisation du graphe pourraient alors devenir rentables.
+- **Positives :** latence extrême réduite d'un tiers, chargement plus rapide, pas de contention de
+  threads quand ORT voit tous les cœurs du nœud ; aucun risque sur les décisions (même modèle).
+- **Négatives / dette acceptée :** le modèle ne pèse que 4,8 % du P95 de l'API : le gain de bout en
+  bout est faible ; la quantification serait à rouvrir si le modèle devient volumineux (forêt,
+  réseau de neurones) ou si l'on vise un matériel contraint.
+- **Vérification :** `tests/test_inference_optimization.py` dans la CI ; canary de la 2.1.17 en
+  production analysé par `monitoring/canary_analysis.py` (6/6 PASS à 10 % puis 50 %, PSI des scores
+  0,013), puis promotion.

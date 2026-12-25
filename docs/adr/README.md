@@ -34,6 +34,6 @@ pour le socle (une seule suffit, mais choisissez une vraie décision) :
 | N° | Titre | Statut | Périmètre | Auteur |
 |---|---|---|---|---|
 | [0000](0000-modele.md) | Modèle d'ADR (non compté) | — | — | — |
-| 0001 | [À compléter] | | | |
-| 0002 | [À compléter] | | | |
-| 0003 | [À compléter] | | | |
+| [0001](0001-inference-optimisee.md) | Optimiser l'inférence par le réglage de la session ONNX Runtime plutôt que par la quantification | accepté | extension ext/inference-optimisee | @zeyneb-takrouni |
+| [0002](0002-repo-reference-deploiement.md) | Déployer l'API publique depuis le repo de Fatma, repo de référence du binôme | accepté | socle (déploiement cloud) | @zeyneb-takrouni, @Fatmagarali |
+| [0003](0003-seuil-cout-metier.md) | Fixer le seuil de décision par minimisation du coût métier (0,318) | accepté | socle (Lab 1) | @zeyneb-takrouni |
